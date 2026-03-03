@@ -1,0 +1,1127 @@
+/* ================================================================
+   DIGITAL POLAROID — style.css
+   Vintage camera / digicam aesthetic.
+   Dark-first cinematic design with mood-reactive backgrounds.
+================================================================ */
+
+/* ----------------------------------------------------------------
+   1. DESIGN TOKENS (CSS Custom Properties)
+---------------------------------------------------------------- */
+:root {
+  /* Core palette */
+  --clr-bg:          #0a0a0a;
+  --clr-surface:     #111111;
+  --clr-border:      #2a2a2a;
+  --clr-muted:       #444444;
+  --clr-text:        #d8d0c4;
+  --clr-text-dim:    #7a7368;
+  --clr-accent:      #c8a96e;
+  --clr-accent-dim:  #8a7248;
+  --clr-white:       #f0ead8;
+  --clr-danger:      #c04040;
+
+  /* Polaroid paper */
+  --clr-polaroid-bg: #f5f0e8;
+  --clr-polaroid-border: #e8e0cc;
+  --clr-polaroid-caption: #2a2018;
+
+  /* Spacing */
+  --sp-xs: 4px;
+  --sp-sm: 8px;
+  --sp-md: 16px;
+  --sp-lg: 24px;
+  --sp-xl: 40px;
+
+  /* Typography */
+  --font-display: 'Courier New', 'Lucida Console', monospace;
+  --font-body:    Georgia, 'Times New Roman', serif;
+  --font-mono:    'Courier New', monospace;
+
+  /* Transitions */
+  --t-fast:   0.15s ease;
+  --t-mid:    0.35s ease;
+  --t-slow:   0.7s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  --t-spring: 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  /* Mood atmosphere (overridden per mood) */
+  --mood-color-a: #1a1208;
+  --mood-color-b: #0a0a0a;
+  --mood-filter:  sepia(0.1) saturate(0.9);
+}
+
+/* ----------------------------------------------------------------
+   2. RESET & BASE
+---------------------------------------------------------------- */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-size: 16px;
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--clr-bg);
+  color: var(--clr-text);
+  font-family: var(--font-body);
+  min-height: 100vh;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+.hidden { display: none !important; }
+
+/* ----------------------------------------------------------------
+   3. FILM GRAIN & VIGNETTE OVERLAYS
+---------------------------------------------------------------- */
+
+/* Grain: SVG-based noise rendered via CSS pseudo */
+.grain-overlay {
+  position: fixed;
+  inset: 0;
+  pointer-events: none; /* Must never intercept clicks */
+  z-index: 2;           /* FIX: was 900 — sat above all interactive content */
+  opacity: 0.04;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+  background-size: 200px 200px;
+  animation: grain-shift 0.4s steps(1) infinite;
+}
+
+@keyframes grain-shift {
+  0%  { background-position: 0 0; }
+  25% { background-position: -30px 20px; }
+  50% { background-position: 15px -10px; }
+  75% { background-position: -10px 30px; }
+}
+
+/* Vignette */
+.vignette-overlay {
+  position: fixed;
+  inset: 0;
+  pointer-events: none; /* FIX: was missing — caused click blocking */
+  z-index: 3;           /* FIX: was 901 — sat above all interactive content */
+  background: radial-gradient(ellipse at center,
+    transparent 50%,
+    rgba(0,0,0,0.65) 100%
+  );
+}
+
+/* ----------------------------------------------------------------
+   4. ATMOSPHERE (MOOD-REACTIVE BACKGROUND)
+---------------------------------------------------------------- */
+.atmosphere {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background: radial-gradient(ellipse at 30% 60%, var(--mood-color-a) 0%, var(--mood-color-b) 70%);
+  transition: background 1.8s ease;
+  pointer-events: none;
+}
+
+/* Mood themes */
+body.mood-warm       { --mood-color-a: #2a1508; --mood-color-b: #0d0804; }
+body.mood-nostalgic  { --mood-color-a: #1e1108; --mood-color-b: #0c0902; --mood-filter: sepia(0.3) saturate(0.8); }
+body.mood-dreamy     { --mood-color-a: #12093a; --mood-color-b: #07041a; --mood-filter: hue-rotate(20deg) saturate(1.1); }
+body.mood-quiet      { --mood-color-a: #080e12; --mood-color-b: #030607; --mood-filter: saturate(0.5); }
+body.mood-bright     { --mood-color-a: #1a1500; --mood-color-b: #0a0900; --mood-filter: saturate(1.3) brightness(1.05); }
+body.mood-midnight   { --mood-color-a: #050516; --mood-color-b: #020209; --mood-filter: hue-rotate(-10deg) brightness(0.9); }
+
+/* ----------------------------------------------------------------
+   5. BOOT OVERLAY
+---------------------------------------------------------------- */
+.boot-overlay {
+  position: fixed;
+  inset: 0;
+  background: #000;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 0.8s ease;
+}
+
+.boot-overlay.fade-out {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.boot-screen {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-xl);
+  animation: boot-appear 0.6s ease forwards;
+}
+
+@keyframes boot-appear {
+  from { opacity: 0; transform: scale(0.96); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+/* Viewfinder */
+.viewfinder {
+  position: relative;
+  width: 200px;
+  height: 150px;
+  animation: vf-appear 0.4s ease 0.3s both;
+}
+
+@keyframes vf-appear {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+.vf-corner {
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  border-color: var(--clr-accent);
+  border-style: solid;
+  border-width: 0;
+}
+.vf-tl { top: 0;    left: 0;    border-top-width: 2px;  border-left-width: 2px; }
+.vf-tr { top: 0;    right: 0;   border-top-width: 2px;  border-right-width: 2px; }
+.vf-bl { bottom: 0; left: 0;    border-bottom-width: 2px; border-left-width: 2px; }
+.vf-br { bottom: 0; right: 0;   border-bottom-width: 2px; border-right-width: 2px; }
+
+.vf-crosshair-h,
+.vf-crosshair-v {
+  position: absolute;
+  background: rgba(200, 169, 110, 0.25);
+}
+.vf-crosshair-h {
+  top: 50%; left: 20%; right: 20%;
+  height: 1px;
+  transform: translateY(-50%);
+}
+.vf-crosshair-v {
+  left: 50%; top: 20%; bottom: 20%;
+  width: 1px;
+  transform: translateX(-50%);
+}
+
+.vf-center-dot {
+  position: absolute;
+  top: 50%; left: 50%;
+  width: 6px; height: 6px;
+  background: var(--clr-accent);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  animation: dot-pulse 1.2s ease infinite;
+}
+
+@keyframes dot-pulse {
+  0%, 100% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  50%       { opacity: 0.4; transform: translate(-50%, -50%) scale(0.6); }
+}
+
+/* Boot title */
+.boot-title {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-sm);
+  opacity: 0;
+  animation: fade-up 0.6s ease 0.8s forwards;
+}
+
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.boot-model {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.3em;
+  color: var(--clr-accent-dim);
+  text-transform: uppercase;
+}
+
+.boot-logo {
+  font-family: var(--font-display);
+  font-size: clamp(1.8rem, 5vw, 3rem);
+  font-weight: 400;
+  color: var(--clr-white);
+  letter-spacing: 0.08em;
+  text-shadow: 0 0 40px rgba(200, 169, 110, 0.3);
+}
+
+.boot-tagline {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.25em;
+  color: var(--clr-text-dim);
+  text-transform: uppercase;
+}
+
+.boot-status {
+  opacity: 0;
+  animation: fade-up 0.4s ease 1.4s forwards;
+}
+
+#boot-status-text {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.2em;
+  color: var(--clr-accent);
+  animation: status-blink 0.8s ease infinite;
+}
+
+@keyframes status-blink {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.3; }
+}
+
+/* ----------------------------------------------------------------
+   6. FLASH OVERLAY
+---------------------------------------------------------------- */
+.flash-overlay {
+  position: fixed;
+  inset: 0;
+  background: #ffffff;
+  z-index: 9000;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.flash-overlay.flash-active {
+  animation: shutter-flash 0.5s ease forwards;
+}
+
+@keyframes shutter-flash {
+  0%   { opacity: 0.95; }
+  100% { opacity: 0; }
+}
+
+/* ----------------------------------------------------------------
+   7. APP WRAPPER
+---------------------------------------------------------------- */
+.app {
+  position: relative;
+  z-index: 10; /* FIX: was 1 — must sit above grain (z-index 2) and vignette (z-index 3) */
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: var(--sp-md);
+  gap: var(--sp-xl);
+  opacity: 0;
+  transition: opacity 0.8s ease;
+}
+
+.app.visible { opacity: 1; }
+
+/* ----------------------------------------------------------------
+   8. HEADER
+---------------------------------------------------------------- */
+.app-header {
+  width: 100%;
+  max-width: 860px;
+  padding: var(--sp-sm) 0;
+  border-bottom: 1px solid var(--clr-border);
+}
+
+.header-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.camera-badge {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-sm);
+}
+
+/* Tiny lens icon */
+.camera-lens-icon {
+  position: relative;
+  width: 28px; height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.lens-ring {
+  position: absolute;
+  border-radius: 50%;
+  border: 1px solid var(--clr-accent-dim);
+}
+.lens-ring.r1 { width: 100%; height: 100%; }
+.lens-ring.r2 { width: 65%;  height: 65%; }
+
+.lens-dot {
+  width: 8px; height: 8px;
+  background: var(--clr-accent);
+  border-radius: 50%;
+  position: absolute;
+}
+
+.camera-label {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.25em;
+  color: var(--clr-accent-dim);
+  text-transform: uppercase;
+}
+
+.header-meta {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-md);
+}
+
+.header-time {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--clr-text-dim);
+  letter-spacing: 0.1em;
+}
+
+/* Sound toggle */
+.sound-toggle {
+  background: none;
+  border: 1px solid var(--clr-border);
+  color: var(--clr-text-dim);
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.15em;
+  padding: var(--sp-xs) var(--sp-sm);
+  cursor: pointer;
+  transition: border-color var(--t-fast), color var(--t-fast);
+}
+
+.sound-toggle:hover {
+  border-color: var(--clr-accent-dim);
+  color: var(--clr-accent);
+}
+
+/* ----------------------------------------------------------------
+   9. CAPTURE PANEL (STEP WIZARD)
+---------------------------------------------------------------- */
+.capture-panel {
+  width: 100%;
+  max-width: 560px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-lg);
+}
+
+/* Step indicator dots */
+.step-indicator {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+}
+
+.step-dot {
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  background: var(--clr-muted);
+  border: 1px solid var(--clr-border);
+  transition: background var(--t-mid), transform var(--t-mid);
+  flex-shrink: 0;
+}
+
+.step-dot.active {
+  background: var(--clr-accent);
+  transform: scale(1.2);
+}
+
+.step-dot.done {
+  background: var(--clr-accent-dim);
+}
+
+.step-line {
+  flex: 1;
+  max-width: 80px;
+  height: 1px;
+  background: var(--clr-border);
+  margin: 0 var(--sp-sm);
+}
+
+/* Step panels */
+.step-panel {
+  display: none;
+  flex-direction: column;
+  gap: var(--sp-md);
+  /* FIX: added animation-fill-mode forwards so the final opacity:1 state is
+     retained after the animation completes. Without this, some browsers
+     revert to the from-state (opacity:0) causing invisible content. */
+  animation: step-in 0.4s ease forwards;
+}
+
+.step-panel.active {
+  display: flex;
+}
+
+@keyframes step-in {
+  from { opacity: 0; transform: translateX(16px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+/* Step label */
+.step-label {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-sm);
+  font-family: var(--font-body);
+  font-size: 1.1rem;
+  color: var(--clr-text);
+  line-height: 1.4;
+}
+
+.step-num {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  color: var(--clr-accent);
+  letter-spacing: 0.15em;
+  flex-shrink: 0;
+  padding-top: 2px;
+}
+
+/* Memory textarea */
+.memory-textarea {
+  width: 100%;
+  background: var(--clr-surface);
+  border: 1px solid var(--clr-border);
+  color: var(--clr-text);
+  font-family: var(--font-body);
+  font-size: 1rem;
+  line-height: 1.65;
+  padding: var(--sp-md);
+  resize: vertical;
+  min-height: 110px;
+  transition: border-color var(--t-fast), box-shadow var(--t-fast);
+  outline: none;
+}
+
+.memory-textarea:focus {
+  border-color: var(--clr-accent-dim);
+  box-shadow: 0 0 0 2px rgba(200, 169, 110, 0.08);
+}
+
+.memory-textarea::placeholder { color: var(--clr-muted); }
+
+/* Character counter */
+.char-counter {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  color: var(--clr-text-dim);
+  text-align: right;
+  letter-spacing: 0.1em;
+}
+
+/* Mood grid */
+.mood-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--sp-sm);
+}
+
+.mood-btn {
+  background: var(--clr-surface);
+  border: 1px solid var(--clr-border);
+  color: var(--clr-text-dim);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: var(--sp-sm) var(--sp-sm);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-xs);
+  transition: border-color var(--t-fast), color var(--t-fast), transform var(--t-fast);
+}
+
+.mood-btn:hover {
+  border-color: var(--clr-accent-dim);
+  color: var(--clr-text);
+  transform: translateY(-1px);
+}
+
+.mood-btn.selected {
+  border-color: var(--clr-accent);
+  color: var(--clr-accent);
+}
+
+.mood-swatch {
+  display: block;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid rgba(255,255,255,0.08);
+}
+
+/* Navigation buttons */
+.step-nav {
+  display: flex;
+  gap: var(--sp-sm);
+  justify-content: flex-end;
+}
+
+.btn-next, .btn-back, .btn-capture, .btn-new-capture {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  cursor: pointer;
+  padding: var(--sp-sm) var(--sp-lg);
+  border: 1px solid;
+  transition: background var(--t-fast), color var(--t-fast), transform var(--t-fast), box-shadow var(--t-fast);
+}
+
+.btn-next {
+  background: var(--clr-accent);
+  border-color: var(--clr-accent);
+  color: #000;
+}
+
+.btn-next:hover:not(:disabled) {
+  background: var(--clr-white);
+  border-color: var(--clr-white);
+  transform: translateY(-1px);
+}
+
+.btn-next:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.btn-back {
+  background: transparent;
+  border-color: var(--clr-border);
+  color: var(--clr-text-dim);
+}
+
+.btn-back:hover {
+  border-color: var(--clr-muted);
+  color: var(--clr-text);
+}
+
+/* Capture button */
+.btn-capture {
+  background: transparent;
+  border-color: var(--clr-accent);
+  color: var(--clr-accent);
+  display: flex;
+  align-items: center;
+  gap: var(--sp-sm);
+  padding: var(--sp-sm) var(--sp-xl);
+}
+
+.btn-capture:hover {
+  background: var(--clr-accent);
+  color: #000;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 20px rgba(200, 169, 110, 0.25);
+}
+
+.shutter-icon {
+  font-size: 1.1rem;
+  line-height: 1;
+}
+
+/* Autofocus animation */
+.autofocus-anim {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 8000;
+  pointer-events: none;
+}
+
+.af-box {
+  position: relative;
+  width: 80px;
+  height: 60px;
+  animation: af-scale 0.3s ease;
+}
+
+@keyframes af-scale {
+  0%   { transform: scale(1.4); }
+  100% { transform: scale(1); }
+}
+
+.af-corner {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border-style: solid;
+  border-color: #00ff88;
+  border-width: 0;
+}
+.af-tl { top: 0;    left: 0;    border-top-width: 2px;    border-left-width: 2px; }
+.af-tr { top: 0;    right: 0;   border-top-width: 2px;    border-right-width: 2px; }
+.af-bl { bottom: 0; left: 0;    border-bottom-width: 2px; border-left-width: 2px; }
+.af-br { bottom: 0; right: 0;   border-bottom-width: 2px; border-right-width: 2px; }
+
+.af-label {
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  color: #00ff88;
+  letter-spacing: 0.2em;
+  margin-top: var(--sp-sm);
+}
+
+/* ----------------------------------------------------------------
+   10. IMAGE UPLOAD ZONE
+---------------------------------------------------------------- */
+.upload-zone {
+  border: 1px dashed var(--clr-border);
+  background: var(--clr-surface);
+  position: relative;
+  min-height: 160px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color var(--t-fast), background var(--t-fast);
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.upload-zone:hover,
+.upload-zone.drag-over {
+  border-color: var(--clr-accent-dim);
+  background: rgba(200, 169, 110, 0.04);
+}
+
+.file-input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+}
+
+.upload-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-sm);
+  pointer-events: none;
+  text-align: center;
+  padding: var(--sp-lg);
+}
+
+.upload-icon {
+  font-family: var(--font-mono);
+  font-size: 1.6rem;
+  color: var(--clr-accent-dim);
+}
+
+.upload-placeholder span {
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+  color: var(--clr-text-dim);
+}
+
+.upload-placeholder small {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  color: var(--clr-muted);
+  letter-spacing: 0.1em;
+}
+
+.upload-preview {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: var(--sp-sm);
+  gap: var(--sp-sm);
+}
+
+.upload-preview img {
+  max-width: 100%;
+  max-height: 180px;
+  object-fit: contain;
+  display: block;
+}
+
+.remove-image {
+  position: absolute;
+  top: var(--sp-sm);
+  right: var(--sp-sm);
+  background: rgba(10,10,10,0.8);
+  border: 1px solid var(--clr-border);
+  color: var(--clr-text-dim);
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.1em;
+  padding: var(--sp-xs) var(--sp-sm);
+  cursor: pointer;
+  z-index: 3;
+  text-transform: uppercase;
+  transition: color var(--t-fast), border-color var(--t-fast);
+}
+
+.remove-image:hover {
+  color: var(--clr-danger);
+  border-color: var(--clr-danger);
+}
+
+/* ----------------------------------------------------------------
+   11. PERSISTENT ACTION PANEL
+   Always visible after the first memory is captured.
+   Provides direct access to core actions without hover dependency.
+---------------------------------------------------------------- */
+.action-panel {
+  width: 100%;
+  max-width: 560px;
+  display: flex;
+  gap: var(--sp-sm);
+  flex-wrap: wrap;
+  padding: var(--sp-md) 0;
+  border-top: 1px solid var(--clr-border);
+  border-bottom: 1px solid var(--clr-border);
+  /* Slide up into view when shown */
+  animation: action-panel-in 0.5s var(--t-slow) both;
+}
+
+@keyframes action-panel-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.action-btn {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  cursor: pointer;
+  padding: var(--sp-sm) var(--sp-md);
+  border: 1px solid var(--clr-border);
+  background: var(--clr-surface);
+  color: var(--clr-text-dim);
+  display: flex;
+  align-items: center;
+  gap: var(--sp-xs);
+  transition: background var(--t-fast), color var(--t-fast),
+              border-color var(--t-fast), transform var(--t-fast);
+  white-space: nowrap;
+}
+
+.action-btn:hover {
+  border-color: var(--clr-accent-dim);
+  color: var(--clr-text);
+  transform: translateY(-1px);
+}
+
+/* Primary action: Capture Another — highlighted with accent border */
+.action-btn--primary {
+  border-color: var(--clr-accent-dim);
+  color: var(--clr-accent);
+}
+
+.action-btn--primary:hover {
+  background: var(--clr-accent);
+  border-color: var(--clr-accent);
+  color: #000;
+  box-shadow: 0 4px 16px rgba(200, 169, 110, 0.2);
+}
+
+/* Sound toggle active state */
+.action-btn--sound.sound-active {
+  border-color: #00cc66;
+  color: #00cc66;
+}
+
+.action-btn-icon {
+  font-size: 0.9rem;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+/* ----------------------------------------------------------------
+   12. MEMORY STACK SECTION
+   Note: memory-stack is now shown alongside the capture panel
+   once at least one memory exists. The stack header's own
+   btn-new-capture is kept but the action-panel is the primary CTA.
+---------------------------------------------------------------- */
+.memory-stack {
+  width: 100%;
+  max-width: 960px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-xl);
+  padding-bottom: var(--sp-xl);
+}
+
+.stack-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--clr-border);
+  padding-bottom: var(--sp-md);
+}
+
+.stack-title {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.3em;
+  color: var(--clr-text-dim);
+  text-transform: uppercase;
+}
+
+.btn-new-capture {
+  background: transparent;
+  border-color: var(--clr-border);
+  color: var(--clr-text-dim);
+}
+
+.btn-new-capture:hover {
+  border-color: var(--clr-accent-dim);
+  color: var(--clr-accent);
+}
+
+/* Polaroid wall layout */
+.polaroid-wall {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-xl);
+  justify-content: flex-start;
+  align-items: flex-start;
+}
+
+/* ----------------------------------------------------------------
+   12. POLAROID CARD
+---------------------------------------------------------------- */
+.polaroid-card {
+  background: var(--clr-polaroid-bg);
+  border: 1px solid var(--clr-polaroid-border);
+  padding: 12px 12px 40px 12px;
+  width: 220px;
+  box-shadow:
+    2px 4px 8px rgba(0,0,0,0.5),
+    0 1px 2px rgba(0,0,0,0.3);
+  cursor: pointer;
+  transform: rotate(var(--tilt, 0deg));
+  transition:
+    transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 0.25s ease;
+  position: relative;
+  will-change: transform;
+
+  /* Slide-in animation on creation */
+  animation: polaroid-slide-in 0.6s var(--t-spring) both;
+}
+
+@keyframes polaroid-slide-in {
+  from {
+    opacity: 0;
+    transform: rotate(var(--tilt, 0deg)) translateY(-40px) scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(var(--tilt, 0deg)) translateY(0) scale(1);
+  }
+}
+
+.polaroid-card:hover {
+  transform: rotate(0deg) scale(1.04) translateY(-4px);
+  box-shadow:
+    6px 14px 28px rgba(0,0,0,0.7),
+    0 2px 4px rgba(0,0,0,0.4);
+  z-index: 10;
+}
+
+/* Photo area inside polaroid */
+.polaroid-photo {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  background: #1a1510;
+  overflow: hidden;
+  position: relative;
+}
+
+/* The developing animation state */
+.polaroid-photo.developing {
+  animation: film-develop 3.5s ease forwards;
+}
+
+@keyframes film-develop {
+  0%   {
+    filter: brightness(0.05) contrast(0.5) saturate(0);
+    opacity: 0.2;
+  }
+  30%  {
+    filter: brightness(0.4) contrast(0.7) saturate(0.2);
+    opacity: 0.6;
+  }
+  65%  {
+    filter: brightness(0.8) contrast(0.9) saturate(0.6);
+    opacity: 0.85;
+  }
+  100% {
+    filter: brightness(1) contrast(1) saturate(1);
+    opacity: 1;
+  }
+}
+
+/* Image inside photo area */
+.polaroid-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* Text-only photo area (no image uploaded) */
+.polaroid-photo-text {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--sp-sm);
+  background: linear-gradient(135deg, #1e1812 0%, #2a211a 100%);
+}
+
+.polaroid-memory-text {
+  font-family: var(--font-body);
+  font-size: 0.82rem;
+  color: var(--clr-white);
+  line-height: 1.6;
+  text-align: center;
+  font-style: italic;
+  opacity: 0.9;
+}
+
+/* Mood tint overlay on photo */
+.polaroid-tint {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  mix-blend-mode: multiply;
+  opacity: 0.18;
+}
+
+/* Polaroid caption area */
+.polaroid-caption {
+  padding-top: var(--sp-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.polaroid-caption-text {
+  font-family: var(--font-body);
+  font-size: 0.72rem;
+  color: var(--clr-polaroid-caption);
+  line-height: 1.4;
+  font-style: italic;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  opacity: 0;
+  transition: opacity 1s ease 2.5s;
+}
+
+.polaroid-caption-text.revealed { opacity: 1; }
+
+.polaroid-timestamp {
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+  color: #8a7a5a;
+  letter-spacing: 0.08em;
+  opacity: 0;
+  transition: opacity 0.8s ease 3s;
+}
+
+.polaroid-timestamp.revealed { opacity: 1; }
+
+.polaroid-mood-tag {
+  position: absolute;
+  bottom: 10px;
+  right: 12px;
+  font-family: var(--font-mono);
+  font-size: 0.52rem;
+  color: #b0a080;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+/* Download button (appears on hover) */
+.polaroid-download {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  background: rgba(0,0,0,0.7);
+  border: 1px solid rgba(255,255,255,0.15);
+  color: rgba(255,255,255,0.8);
+  font-family: var(--font-mono);
+  font-size: 0.55rem;
+  letter-spacing: 0.1em;
+  padding: 3px 6px;
+  cursor: pointer;
+  text-transform: uppercase;
+  opacity: 0;
+  transition: opacity var(--t-fast);
+  pointer-events: none;
+  z-index: 5;
+}
+
+.polaroid-card:hover .polaroid-download {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.polaroid-download:hover {
+  background: rgba(0,0,0,0.9);
+  color: #fff;
+}
+
+/* ----------------------------------------------------------------
+   13. RESPONSIVE LAYOUT
+---------------------------------------------------------------- */
+@media (max-width: 600px) {
+  .mood-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .polaroid-wall {
+    justify-content: center;
+  }
+
+  .stack-header {
+    flex-direction: column;
+    gap: var(--sp-sm);
+    align-items: flex-start;
+  }
+
+  .boot-logo {
+    font-size: 1.8rem;
+  }
+
+  .viewfinder {
+    width: 150px;
+    height: 110px;
+  }
+}
+
+/* ----------------------------------------------------------------
+   14. SCROLLBAR STYLING
+---------------------------------------------------------------- */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--clr-bg); }
+::-webkit-scrollbar-thumb {
+  background: var(--clr-border);
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover { background: var(--clr-muted); }

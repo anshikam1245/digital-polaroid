@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Digital Polaroid - Capture your memories as cinematic digital polaroid photographs. A vintage camera web experience." />
+  <meta name="author" content="Anshika Mittal" />
+  <meta name="theme-color" content="#0a0a0a" />
+
+  <!-- Open Graph -->
+  <meta property="og:title" content="Digital Polaroid" />
+  <meta property="og:description" content="Capture your memories as cinematic digital polaroid photographs." />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="./og-preview.png" />
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Digital Polaroid" />
+  <meta name="twitter:description" content="Capture your memories as cinematic digital polaroid photographs." />
+
+  <link rel="icon" type="image/x-icon" href="./favicon.ico" />
+  <link rel="stylesheet" href="style.css" />
+  <title>Digital Polaroid</title>
+</head>
+<body>
+
+  <!-- ============================================================
+       BOOT SEQUENCE OVERLAY
+       Shown on initial page load. Fades out after animation.
+  ============================================================ -->
+  <div id="boot-overlay" class="boot-overlay">
+    <div class="boot-screen">
+      <div class="viewfinder">
+        <div class="vf-corner vf-tl"></div>
+        <div class="vf-corner vf-tr"></div>
+        <div class="vf-corner vf-bl"></div>
+        <div class="vf-corner vf-br"></div>
+        <div class="vf-crosshair-h"></div>
+        <div class="vf-crosshair-v"></div>
+        <div class="vf-center-dot"></div>
+      </div>
+      <div class="boot-title">
+        <span class="boot-model">DIGI-POL MK.II</span>
+        <h1 class="boot-logo">Digital Polaroid</h1>
+        <span class="boot-tagline">Memory Capture System</span>
+      </div>
+      <div class="boot-status">
+        <span id="boot-status-text">INITIALIZING...</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       FLASH OVERLAY
+       Full-screen white flash triggered on shutter capture.
+  ============================================================ -->
+  <div id="flash-overlay" class="flash-overlay"></div>
+
+  <!-- ============================================================
+       MAIN APPLICATION WRAPPER
+  ============================================================ -->
+  <div id="app" class="app hidden">
+
+    <!-- Ambient atmosphere layer (mood-reactive background) -->
+    <div id="atmosphere" class="atmosphere"></div>
+
+    <!-- Film grain texture overlay -->
+    <div class="grain-overlay"></div>
+
+    <!-- Vignette effect overlay -->
+    <div class="vignette-overlay"></div>
+
+    <!-- --------------------------------------------------------
+         HEADER
+    -------------------------------------------------------- -->
+    <header class="app-header">
+      <div class="header-inner">
+        <div class="camera-badge">
+          <div class="camera-lens-icon">
+            <div class="lens-ring r1"></div>
+            <div class="lens-ring r2"></div>
+            <div class="lens-dot"></div>
+          </div>
+          <span class="camera-label">DIGI-POL MK.II</span>
+        </div>
+        <div class="header-meta">
+          <span id="header-time" class="header-time"></span>
+          <button id="sound-toggle" class="sound-toggle" aria-label="Toggle ambient sound">
+            <span class="sound-icon sound-off">&#9644; SFX OFF</span>
+            <span class="sound-icon sound-on hidden">&#9632; SFX ON</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- --------------------------------------------------------
+         CAPTURE PANEL (Step-based wizard)
+    -------------------------------------------------------- -->
+    <section id="capture-panel" class="capture-panel">
+
+      <!-- Step indicator -->
+      <div class="step-indicator">
+        <div class="step-dot active" data-step="1"></div>
+        <div class="step-line"></div>
+        <div class="step-dot" data-step="2"></div>
+        <div class="step-line"></div>
+        <div class="step-dot" data-step="3"></div>
+      </div>
+
+      <!-- STEP 1: Memory text -->
+      <div id="step-1" class="step-panel active">
+        <label class="step-label">
+          <span class="step-num">01</span>
+          What moment do you want to keep?
+        </label>
+        <textarea
+          id="memory-text"
+          class="memory-textarea"
+          placeholder="Describe your memory..."
+          maxlength="240"
+          rows="4"
+          spellcheck="false"
+        ></textarea>
+        <div class="char-counter"><span id="char-count">0</span> / 240</div>
+        <button class="btn-next" id="btn-step1-next">Next</button>
+      </div>
+
+      <!-- STEP 2: Mood selection -->
+      <div id="step-2" class="step-panel">
+        <label class="step-label">
+          <span class="step-num">02</span>
+          Choose the mood of this memory.
+        </label>
+        <div class="mood-grid">
+          <button class="mood-btn" data-mood="warm">
+            <span class="mood-swatch" style="background: radial-gradient(circle, #e8a87c, #c1440e);"></span>
+            Warm
+          </button>
+          <button class="mood-btn" data-mood="nostalgic">
+            <span class="mood-swatch" style="background: radial-gradient(circle, #d4a96a, #7a5230);"></span>
+            Nostalgic
+          </button>
+          <button class="mood-btn" data-mood="dreamy">
+            <span class="mood-swatch" style="background: radial-gradient(circle, #b8a9c9, #5c4d8a);"></span>
+            Dreamy
+          </button>
+          <button class="mood-btn" data-mood="quiet">
+            <span class="mood-swatch" style="background: radial-gradient(circle, #a8b8c0, #4a5a62);"></span>
+            Quiet
+          </button>
+          <button class="mood-btn" data-mood="bright">
+            <span class="mood-swatch" style="background: radial-gradient(circle, #f5e642, #e89c0a);"></span>
+            Bright
+          </button>
+          <button class="mood-btn" data-mood="midnight">
+            <span class="mood-swatch" style="background: radial-gradient(circle, #3a3d8a, #07081f);"></span>
+            Midnight
+          </button>
+        </div>
+        <div class="step-nav">
+          <button class="btn-back" id="btn-step2-back">Back</button>
+          <button class="btn-next" id="btn-step2-next" disabled>Next</button>
+        </div>
+      </div>
+
+      <!-- STEP 3: Optional image upload -->
+      <div id="step-3" class="step-panel">
+        <label class="step-label">
+          <span class="step-num">03</span>
+          Add a photo? (optional)
+        </label>
+        <div id="upload-zone" class="upload-zone">
+          <input type="file" id="image-upload" accept="image/*" class="file-input" />
+          <div class="upload-placeholder" id="upload-placeholder">
+            <div class="upload-icon">[ + ]</div>
+            <span>Click to upload or drag an image here</span>
+            <small>JPG, PNG, WEBP, GIF supported</small>
+          </div>
+          <div class="upload-preview hidden" id="upload-preview">
+            <img id="preview-img" src="" alt="Memory preview" />
+            <button class="remove-image" id="remove-image">Remove</button>
+          </div>
+        </div>
+        <div class="step-nav">
+          <button class="btn-back" id="btn-step3-back">Back</button>
+          <button class="btn-capture" id="btn-capture">
+            <span class="shutter-icon">&#9711;</span>
+            Capture Memory
+          </button>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- --------------------------------------------------------
+         PERSISTENT ACTION PANEL
+         Always visible once the app is active. Provides access to
+         "Capture Another Memory", download, and sound toggle
+         without requiring the user to hunt for hover states.
+    -------------------------------------------------------- -->
+    <div id="action-panel" class="action-panel hidden">
+      <button class="action-btn action-btn--primary" id="action-new-capture">
+        <span class="action-btn-icon">&#9711;</span>
+        Capture Another Memory
+      </button>
+      <button class="action-btn" id="action-download-latest">
+        <span class="action-btn-icon">&#8659;</span>
+        Download Latest PNG
+      </button>
+      <button class="action-btn action-btn--sound" id="action-sound-toggle" aria-label="Toggle ambient sound">
+        <span class="action-btn-icon">&#9644;</span>
+        <span id="action-sound-label">SFX OFF</span>
+      </button>
+    </div>
+
+    <!-- --------------------------------------------------------
+         AUTOFOCUS ANIMATION (shown briefly before shutter)
+    -------------------------------------------------------- -->
+    <div id="autofocus-anim" class="autofocus-anim hidden">
+      <div class="af-box">
+        <div class="af-corner af-tl"></div>
+        <div class="af-corner af-tr"></div>
+        <div class="af-corner af-bl"></div>
+        <div class="af-corner af-br"></div>
+      </div>
+      <span class="af-label">AF</span>
+    </div>
+
+    <!-- --------------------------------------------------------
+         MEMORY STACK (all captured polaroids)
+    -------------------------------------------------------- -->
+    <section id="memory-stack" class="memory-stack hidden">
+      <div class="stack-header">
+        <span class="stack-title">Your Memories</span>
+        <button class="btn-new-capture" id="btn-new-capture">+ Capture Another</button>
+      </div>
+      <div id="polaroid-wall" class="polaroid-wall"></div>
+    </section>
+
+  </div><!-- /#app -->
+
+  <!-- Hidden canvas for polaroid PNG rendering -->
+  <canvas id="render-canvas" style="display:none;"></canvas>
+
+  <!-- ============================================================
+       SCRIPTS
+  ============================================================ -->
+  <script src="polaroid.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
